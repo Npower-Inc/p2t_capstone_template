@@ -1,24 +1,54 @@
-import React from 'react'
-import { NavLink } from 'react-router';
-import { useCartStore } from '../store/CartStore';
-import '../styles/navbar.css';
+import { Link, NavLink } from "react-router-dom";
+import { useEffect, useState } from "react";
 
-const Navbar = () => {
-  const { items } = useCartStore();
-  const totalPrice = items?.reduce((total, item) => total + item.price, 0);
+export default function Navbar() {
+  const [me, setMe] = useState(null);
+
+  useEffect(() => {
+    const m = localStorage.getItem("me");
+    setMe(m ? JSON.parse(m) : null);
+  }, []);
+
+  function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("me");
+    window.location.href = "/";
+  }
+
   return (
-    <nav className='navbar'>
-      <h1>Header Goes Here</h1>
-      <section className='nav-links-container'>
-        <NavLink to="/" className='nav-link'>Home</NavLink>
-        {/* You will have to adjust the NavLink element below this comment to create a real checkout page, starting with creating a new route in your project and then adjusting the `to` property */}
-        <NavLink to="#" className='nav-link'>Checkout ${totalPrice}</NavLink>
-        {/* Create New NavLink Elements in your project and place them below this comment */}
+    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b">
+      <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+        <Link to="/" className="flex items-center gap-3">
+          <span className="text-2xl font-extrabold tracking-widest">REBELLIONS</span>
+        </Link>
+        <nav className="flex items-center gap-6 text-sm">
+          <NavLink to="/" className={({isActive}) => isActive ? "underline" : "hover:opacity-70"}>Home</NavLink>
+          <NavLink to="/products" className={({isActive}) => isActive ? "underline" : "hover:opacity-70"}>Shop</NavLink>
+          <NavLink to="/about" className={({isActive}) => isActive ? "underline" : "hover:opacity-70"}>About</NavLink>
+          <NavLink to="/cart" className={({isActive}) => isActive ? "underline" : "hover:opacity-70"}>Cart</NavLink>
 
-        {/* Create New NavLink Elements in your project and place them above this comment */}
-      </section>
-    </nav>
-  )
+          {me ? (
+            <>
+              <NavLink to="/orders" className={({isActive}) => isActive ? "underline" : "hover:opacity-70"}>Orders</NavLink>
+
+              {/* ✅ Only show to admins */}
+              {me.role === "admin" && (
+                <NavLink to="/admin" className={({isActive}) => isActive ? "underline" : "hover:opacity-70"}>
+                  Admin
+                </NavLink>
+              )}
+
+              <span className="text-gray-600">Hi, {me.name?.split(" ")[0] || "User"}</span>
+              <button onClick={logout} className="underline">Logout</button>
+            </>
+          ) : (
+            <>
+              <NavLink to="/login" className={({isActive}) => isActive ? "underline" : "hover:opacity-70"}>Login</NavLink>
+              <NavLink to="/register" className={({isActive}) => isActive ? "underline" : "hover:opacity-70"}>Register</NavLink>
+            </>
+          )}
+        </nav>
+      </div>
+    </header>
+  );
 }
-
-export default Navbar
