@@ -5,20 +5,31 @@ import '../styles/navbar.css';
 
 const Navbar = () => {
   const { items } = useCartStore();
-  const totalPrice = items?.reduce((total, item) => total + item.price, 0);
-  return (
-    <nav className='navbar'>
-      <h1>Header Goes Here</h1>
-      <section className='nav-links-container'>
-        <NavLink to="/" className='nav-link'>Home</NavLink>
-        {/* You will have to adjust the NavLink element below this comment to create a real checkout page, starting with creating a new route in your project and then adjusting the `to` property */}
-        <NavLink to="#" className='nav-link'>Checkout ${totalPrice}</NavLink>
-        {/* Create New NavLink Elements in your project and place them below this comment */}
+  
+  const totalPrice = items?.reduce((total, item) => total + item.price * item.quantity, 0);
+  const totalQuantity = items?.reduce((total, item) => total + item.quantity, 0);
 
-        {/* Create New NavLink Elements in your project and place them above this comment */}
+  return (
+    <nav className="navbar navbar-dark bg-dark shadow-sm px-3">
+      {/* Brand */}
+      <h1 className="navbar-brand m-0 fw-bold fs-3">Capstone</h1>
+
+      {/* Links */}
+      <section className="nav-links-container d-flex align-items-center gap-3 ms-auto">
+        <NavLink to="/" className="nav-link">
+          Home
+        </NavLink>
+
+        {/* Cart link with item count and total price */}
+        <NavLink to="/cart" className="btn btn-outline-light">
+          Cart ({totalQuantity ?? 0}) - ${totalPrice?.toFixed(2) ?? "0.00"}
+        </NavLink>
+
+        {/* Add more links below if needed */}
+        {/* <NavLink to="/about" className="nav-link">About</NavLink> */}
       </section>
     </nav>
-  )
-}
+  );
+  };
 
-export default Navbar
+export default Navbar;
